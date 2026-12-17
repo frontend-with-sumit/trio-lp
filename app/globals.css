@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
+/* Placeholder palette until the visual direction (spec step 11) is supplied. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fff8ef;
+  --foreground: #2e0a06;
+  --brand: #c4501b;      /* deep orange: white text on it passes AA */
+  --brand-ink: #ffffff;
+  --brand-soft: #f7a56b;
+  --maroon: #2e0a06;
+  --muted: #6b5750;
+  --card: #ffffff;
+  --line: #eadfd3;
+  --good: #1f6b3a;
+  --bad: #a31c1c;
+  --lavender: #e6dbfb;
+  --peach: #f7c77f;
+  --sage: #d3e39a;
+  --blush: #efc9ea;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-muted: var(--muted);
+  --color-maroon: var(--maroon);
+  --color-lavender: var(--lavender);
+  --color-peach: var(--peach);
+  --color-sage: var(--sage);
+  --color-blush: var(--blush);
+  --color-brand-soft: var(--brand-soft);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
 }
