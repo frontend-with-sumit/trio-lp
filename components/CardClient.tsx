@@ -124,7 +124,7 @@ export function CardClient({ initial, staff }: { initial: CardView; staff: boole
         <Card>
           <StampGrid count={view.count} target={view.target} done={!!view.reward} />
           <p className="mt-4 flex items-center gap-2 text-2xl font-black">
-            {view.reward ? <>Free meal unlocked! <span className="inline-block animate-bounce">🎉</span></> : <>{view.count} <span className="text-base font-semibold text-muted">of {view.target} stamps this month</span></>}
+            {view.reward ? <>Free meal unlocked! <span className="inline-block motion-safe:animate-bounce">🎉</span></> : <>{view.count} <span className="text-base font-semibold text-muted">of {view.target} stamps this month</span></>}
           </p>
           <div className="mt-2"><Progress value={view.reward ? view.target : view.count} max={view.target} /></div>
           {!view.reward && <p className="mt-2 text-sm text-muted">{view.target - view.count} more for a free meal.</p>}
@@ -140,7 +140,7 @@ export function CardClient({ initial, staff }: { initial: CardView; staff: boole
           </div>
           {view.reward.code && left > 0 ? (
             <>
-              <p className="my-4 animate-[pulse_2.2s_ease-in-out_infinite] rounded-2xl bg-white/70 py-3 text-center font-mono text-5xl font-black tracking-widest text-brand" aria-label={`Code ${view.reward.code.split("").join(" ")}`}>{view.reward.code}</p>
+              <p className="my-4 motion-safe:animate-[pulse_2.2s_ease-in-out_infinite] rounded-2xl bg-white/70 py-3 text-center font-mono text-5xl font-black tracking-widest text-brand" aria-label={`Code ${view.reward.code.split("").join(" ")}`}>{view.reward.code}</p>
               <p className="text-center text-sm text-[#4a2c10]">Show this to the team. Valid for <strong>{fmt(left)}</strong>.</p>
             </>
           ) : (
