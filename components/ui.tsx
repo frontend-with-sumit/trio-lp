@@ -2,14 +2,14 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export function Button({ variant = "primary", className = "", ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "danger" }) {
   const v = {
-    primary: "bg-brand text-brand-ink shadow-sm",
+    primary: "bg-brand text-brand-ink shadow-[0_6px_16px_-4px_rgba(196,80,27,0.45)]",
     ghost: "bg-white text-foreground border-2 border-line",
     danger: "bg-bad text-white",
   }[variant];
   return (
     <button
       {...p}
-      className={`min-h-12 rounded-full px-6 text-base font-semibold disabled:opacity-50 ${v} ${className}`}
+      className={`min-h-12 whitespace-nowrap rounded-full px-6 text-base font-semibold transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 ${v} ${className}`}
     />
   );
 }
@@ -23,7 +23,15 @@ const TONES = {
 } as const;
 
 export function Card({ children, className = "", tone = "white" }: { children: ReactNode; className?: string; tone?: keyof typeof TONES }) {
-  return <section className={`rounded-3xl p-5 shadow-sm ${TONES[tone]} ${className}`}>{children}</section>;
+  return <section className={`rounded-3xl p-5 shadow-[0_4px_20px_-6px_rgba(46,10,6,0.12)] ${TONES[tone]} ${className}`}>{children}</section>;
+}
+
+export function IconBadge({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/70 text-lg leading-none shadow-sm ${className}`}>
+      {children}
+    </span>
+  );
 }
 
 export function Field({ label, ...p }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {

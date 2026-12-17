@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CardView } from "@/lib/service";
-import { api, Button, Card, Field, Notice } from "./ui";
+import { api, Button, Card, Field, IconBadge, Notice } from "./ui";
 
 type Made = { id: string; url: string; qr: string };
 type Msg = { kind: "error" | "ok"; text: string } | null;
@@ -90,7 +90,7 @@ export function CardClient({ initial, staff }: { initial: CardView; staff: boole
         <p className={`inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-widest ${staff ? "bg-brand text-brand-ink" : "bg-white/80 text-brand"}`}>
           {staff ? "Staff view" : "The Trio Joint"}
         </p>
-        <h1 className="mt-3 text-4xl font-black leading-tight tracking-tight">{view.name ? `${view.name}'s card` : "Loyalty card"}</h1>
+        <h1 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">{view.name ? `${view.name}'s card` : "Loyalty card"}</h1>
         <p className={`mt-1 text-sm ${staff ? "text-[#f3d9c8]" : "text-[#5b2d18]"}`}>{staff ? "Tap Add stamp after the order is rung up." : "Every order earns a stamp."}</p>
       </div>
     </header>
@@ -99,15 +99,21 @@ export function CardClient({ initial, staff }: { initial: CardView; staff: boole
 
       {view.status === "inactive" && (
         <Card>
-          <h2 className="text-lg font-bold">This card is no longer active</h2>
-          <p className="mt-1 text-muted">Please ask the team at The Trio Joint for your current card.</p>
+          <div className="flex items-center gap-3">
+            <IconBadge className="bg-[#fdf3e7]">🚫</IconBadge>
+            <h2 className="text-lg font-bold">This card is no longer active</h2>
+          </div>
+          <p className="mt-3 text-muted">Please ask the team at The Trio Joint for your current card.</p>
         </Card>
       )}
 
       {view.status === "unclaimed" && !staff && (
         <Card>
-          <h2 className="text-lg font-bold">This card is not set up yet</h2>
-          <p className="mt-1 text-muted">Ask the team at the counter to activate it for you.</p>
+          <div className="flex items-center gap-3">
+            <IconBadge className="bg-[#fdf3e7]">🔖</IconBadge>
+            <h2 className="text-lg font-bold">This card is not set up yet</h2>
+          </div>
+          <p className="mt-3 text-muted">Ask the team at the counter to activate it for you.</p>
           <a href={`/staff?next=/c/${view.token_id}`} className="mt-4 inline-block text-sm font-semibold text-brand underline">Staff? Sign in to activate this tag</a>
         </Card>
       )}
@@ -117,8 +123,8 @@ export function CardClient({ initial, staff }: { initial: CardView; staff: boole
       {view.status === "active" && (
         <Card>
           <StampGrid count={view.count} target={view.target} done={!!view.reward} />
-          <p className="mt-4 text-2xl font-black">
-            {view.reward ? "Free meal unlocked! 🎉" : <>{view.count} <span className="text-base font-semibold text-muted">of {view.target} stamps this month</span></>}
+          <p className="mt-4 flex items-center gap-2 text-2xl font-black">
+            {view.reward ? <>Free meal unlocked! <span className="inline-block animate-bounce">🎉</span></> : <>{view.count} <span className="text-base font-semibold text-muted">of {view.target} stamps this month</span></>}
           </p>
           <div className="mt-2"><Progress value={view.reward ? view.target : view.count} max={view.target} /></div>
           {!view.reward && <p className="mt-2 text-sm text-muted">{view.target - view.count} more for a free meal.</p>}
@@ -128,14 +134,17 @@ export function CardClient({ initial, staff }: { initial: CardView; staff: boole
 
       {view.status === "active" && view.reward && (
         <Card tone="peach">
-          <h2 className="text-lg font-bold">Your reward code</h2>
+          <div className="flex items-center gap-3">
+            <IconBadge>🎟️</IconBadge>
+            <h2 className="text-lg font-bold">Your reward code</h2>
+          </div>
           {view.reward.code && left > 0 ? (
             <>
-              <p className="my-3 text-center font-mono text-5xl font-black tracking-widest" aria-label={`Code ${view.reward.code.split("").join(" ")}`}>{view.reward.code}</p>
-              <p className="text-center text-sm text-muted">Show this to the team. Valid for <strong>{fmt(left)}</strong>.</p>
+              <p className="my-4 animate-[pulse_2.2s_ease-in-out_infinite] rounded-2xl bg-white/70 py-3 text-center font-mono text-5xl font-black tracking-widest text-brand" aria-label={`Code ${view.reward.code.split("").join(" ")}`}>{view.reward.code}</p>
+              <p className="text-center text-sm text-[#4a2c10]">Show this to the team. Valid for <strong>{fmt(left)}</strong>.</p>
             </>
           ) : (
-            <p className="mt-1 text-muted">{staff ? "No live code. Make one when the customer is ready to redeem." : "Ready to redeem? Tap below when you are at the counter."}</p>
+            <p className="mt-3 text-[#4a2c10]">{staff ? "No live code. Make one when the customer is ready to redeem." : "Ready to redeem? Tap below when you are at the counter."}</p>
           )}
           <Button className="mt-3 w-full" variant={view.reward.code && left > 0 ? "ghost" : "primary"} disabled={busy || (!!view.reward.code && left > 0)} onClick={showCode}>
             {view.reward.code && left > 0 ? "Code is live" : "Show my code"}
@@ -156,15 +165,21 @@ function Prompts({ view }: { view: CardView }) {
   return (
     <div className="grid gap-3">
       {view.review_url && (
-        <a href={view.review_url} target="_blank" rel="noopener noreferrer" className="block rounded-3xl bg-sage p-5 shadow-sm">
-          <span className="block text-lg font-bold">⭐ Enjoying The Trio Joint?</span>
-          <span className="text-sm text-[#3b4a12]">Leave us a Google review. It really helps.</span>
+        <a href={view.review_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-3xl bg-sage p-5 shadow-[0_4px_20px_-6px_rgba(46,10,6,0.12)] transition-transform active:scale-[0.98]">
+          <IconBadge>⭐</IconBadge>
+          <span>
+            <span className="block text-lg font-bold">Enjoying The Trio Joint?</span>
+            <span className="text-sm text-[#3b4a12]">Leave us a Google review. It really helps.</span>
+          </span>
         </a>
       )}
       {view.instagram_handle && (
-        <a href={`https://instagram.com/${view.instagram_handle}`} target="_blank" rel="noopener noreferrer" className="block rounded-3xl bg-lavender p-5 shadow-sm">
-          <span className="block text-lg font-bold">📸 Follow @{view.instagram_handle}</span>
-          <span className="text-sm text-[#3a2a63]">See what is new on Instagram.</span>
+        <a href={`https://instagram.com/${view.instagram_handle}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-3xl bg-lavender p-5 shadow-[0_4px_20px_-6px_rgba(46,10,6,0.12)] transition-transform active:scale-[0.98]">
+          <IconBadge>📸</IconBadge>
+          <span>
+            <span className="block text-lg font-bold">Follow @{view.instagram_handle}</span>
+            <span className="text-sm text-[#3a2a63]">See what is new on Instagram.</span>
+          </span>
         </a>
       )}
     </div>
@@ -178,8 +193,11 @@ function ClaimForm({ tokenId, busy, run }: { tokenId: string; busy: boolean; run
   const [phone, setPhone] = useState("");
   return (
     <Card>
-      <h2 className="text-lg font-bold">Hand this tag to a new customer</h2>
-      <form className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); run(() => api(`/api/staff/tokens/${tokenId}/claim`, "POST", { display_name: name, phone }), "Tag claimed."); }}>
+      <div className="flex items-center gap-3">
+        <IconBadge className="bg-[#fdf3e7]">✨</IconBadge>
+        <h2 className="text-lg font-bold">Hand this tag to a new customer</h2>
+      </div>
+      <form className="mt-4 grid gap-3" onSubmit={(e) => { e.preventDefault(); run(() => api(`/api/staff/tokens/${tokenId}/claim`, "POST", { display_name: name, phone }), "Tag claimed."); }}>
         <Field label="Name (optional)" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         <Field label="Mobile number (optional)" value={phone} inputMode="numeric" maxLength={10} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} autoComplete="off" />
         <Button type="submit" disabled={busy}>Claim tag</Button>
@@ -198,8 +216,11 @@ function StaffPanel({ view, busy, run, refresh, made, setMade }: { view: CardVie
   return (
     <>
       <Card tone="lavender">
-        <h2 className="text-xl font-black">Staff actions</h2>
-        {view.staff?.phone && <p className="text-sm text-[#3a2a63]">Phone: {view.staff.phone}</p>}
+        <div className="flex items-center gap-3">
+          <IconBadge>🧾</IconBadge>
+          <h2 className="text-xl font-black">Staff actions</h2>
+        </div>
+        {view.staff?.phone && <p className="mt-1 text-sm text-[#3a2a63]">Phone: {view.staff.phone}</p>}
 
         {confirming ? (
           <div role="alertdialog" aria-label="Confirm stamp" className="mt-3 rounded-2xl border-2 border-brand bg-white p-4">
@@ -222,8 +243,11 @@ function StaffPanel({ view, busy, run, refresh, made, setMade }: { view: CardVie
 
       {view.reward && (
         <Card tone="peach">
-          <h2 className="text-xl font-black">Redeem reward</h2>
-          <p className="text-sm text-muted">Enter the 6 digit code from the customer&apos;s screen.</p>
+          <div className="flex items-center gap-3">
+            <IconBadge>🔑</IconBadge>
+            <h2 className="text-xl font-black">Redeem reward</h2>
+          </div>
+          <p className="mt-1 text-sm text-[#4a2c10]">Enter the 6 digit code from the customer&apos;s screen.</p>
           <form className="mt-3 grid gap-3" onSubmit={async (e) => {
             e.preventDefault();
             const r = await run(() => api(`/api/staff/tokens/${id}/redeem`, "POST", { code }), "Redeemed. Enjoy the free meal!");
@@ -236,7 +260,10 @@ function StaffPanel({ view, busy, run, refresh, made, setMade }: { view: CardVie
       )}
 
       <Card tone="sage">
-        <h2 className="text-xl font-black">Recent activity</h2>
+        <div className="flex items-center gap-3">
+          <IconBadge>📋</IconBadge>
+          <h2 className="text-xl font-black">Recent activity</h2>
+        </div>
         {view.staff?.recent.length ? (
           <ul className="mt-2 divide-y divide-black/10 text-sm">
             {view.staff.recent.map((r, i) => (
@@ -250,7 +277,10 @@ function StaffPanel({ view, busy, run, refresh, made, setMade }: { view: CardVie
       </Card>
 
       <Card tone="blush">
-        <h2 className="text-xl font-black">Lost or damaged tag?</h2>
+        <div className="flex items-center gap-3">
+          <IconBadge>🏷️</IconBadge>
+          <h2 className="text-xl font-black">Lost or damaged tag?</h2>
+        </div>
         {sure === "deactivate" ? (
           <div className="mt-3">
             <p className="font-medium">Deactivate this tag? It will stop working straight away.</p>
@@ -262,6 +292,7 @@ function StaffPanel({ view, busy, run, refresh, made, setMade }: { view: CardVie
         ) : (
           <Button variant="ghost" className="mt-3 w-full" onClick={() => setSure("deactivate")}>Deactivate this tag</Button>
         )}
+        <div className="my-4 h-px bg-black/10" />
         <ReplaceBlock tokenId={id} busy={busy} run={run} made={made} setMade={setMade} bare />
       </Card>
     </>
@@ -274,7 +305,7 @@ function ReplaceBlock({ tokenId, busy, run, made, setMade, bare }: { tokenId: st
       {made ? (
         <div className="mt-3 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={made.qr} alt="QR code for the replacement tag" width={200} height={200} className="mx-auto" />
+          <img src={made.qr} alt="QR code for the replacement tag" width={200} height={200} className="mx-auto rounded-xl border border-line p-2" />
           <p className="mt-2 break-all text-xs">{made.url}</p>
           <p className="mt-2 text-sm text-muted">Write this link onto the new tag. The customer keeps all their stamps.</p>
         </div>
@@ -286,5 +317,13 @@ function ReplaceBlock({ tokenId, busy, run, made, setMade, bare }: { tokenId: st
       )}
     </>
   );
-  return bare ? body : <Card><h2 className="text-lg font-bold">Replace this tag</h2>{body}</Card>;
+  return bare ? body : (
+    <Card>
+      <div className="flex items-center gap-3">
+        <IconBadge className="bg-[#fdf3e7]">♻️</IconBadge>
+        <h2 className="text-lg font-bold">Replace this tag</h2>
+      </div>
+      {body}
+    </Card>
+  );
 }
