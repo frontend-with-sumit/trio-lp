@@ -6,7 +6,7 @@ import { api, Button, Card, Field, Notice } from "./ui";
 
 type Tag = { id: string; url: string; qr: string };
 
-export function StaffClient({ loggedIn }: { loggedIn: boolean }) {
+export function StaffClient({ loggedIn, next: returnTo }: { loggedIn: boolean; next: string | null }) {
   const router = useRouter();
   const [pin, setPin] = useState("");
   const [count, setCount] = useState("10");
@@ -32,7 +32,7 @@ export function StaffClient({ loggedIn }: { loggedIn: boolean }) {
         <form className="grid gap-3" onSubmit={async (e) => {
           e.preventDefault();
           const r = await go(() => api("/api/staff/login", "POST", { pin }));
-          if (r.ok) router.refresh();
+          if (r.ok) { if (returnTo) router.push(returnTo); else router.refresh(); }
         }}>
           <Field label="Shop PIN" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
           <Button type="submit" disabled={busy || pin.length < 4}>Sign in</Button>

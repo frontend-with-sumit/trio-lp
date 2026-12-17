@@ -108,6 +108,7 @@ export function CardClient({ initial, staff }: { initial: CardView; staff: boole
         <Card>
           <h2 className="text-lg font-bold">This card is not set up yet</h2>
           <p className="mt-1 text-muted">Ask the team at the counter to activate it for you.</p>
+          <a href={`/staff?next=/c/${view.token_id}`} className="mt-4 inline-block text-sm font-semibold text-brand underline">Staff? Sign in to activate this tag</a>
         </Card>
       )}
 
