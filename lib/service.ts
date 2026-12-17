@@ -1,8 +1,8 @@
 import { randomInt, timingSafeEqual } from "node:crypto";
-import type { PoolClient } from "pg";
+import type { Pool, PoolClient } from "pg";
 import QRCode from "qrcode";
 import { CODE_GRACE_SECONDS, CODE_VALIDITY_MINUTES, env, MAX_BATCH, STAMPS_PER_REWARD } from "./config";
-import { pool, query, tx } from "./db";
+import { getPool, query, tx } from "./db";
 import { HttpError } from "./errors";
 import { hit } from "./ratelimit";
 
@@ -166,7 +166,7 @@ async function lockCustomer(c: PoolClient, customerId: string) {
 }
 
 /** Loads an active, claimed token's customer id, or throws the right error (AC-2). */
-async function activeCustomerOf(c: PoolClient | typeof pool, tokenId: string): Promise<string> {
+async function activeCustomerOf(c: PoolClient | Pool, tokenId: string): Promise<string> {
   const t = (await c.query<TokenRow>("SELECT id, customer_id, is_active FROM tag_token WHERE id = $1", [tokenId])).rows[0];
   if (!t) throw new HttpError(404, "Not found");
   if (!t.is_active) throw new HttpError(410, "This card is no longer active", { inactive: true });
@@ -222,7 +222,7 @@ export async function addStamp(tokenId: string, confirmed: unknown, requestId: u
 // ---------- reward codes ----------
 
 export async function showCode(tokenId: string) {
-  const cid = await activeCustomerOf(pool, tokenId);
+  const cid = await activeCustomerOf(getPool(), tokenId);
   if ((await hit(`show-code:${cid}`, 15 * 60)) > 10) throw new HttpError(429, "Too many requests. Please wait a few minutes.");
 
   return tx(async (c) => {
@@ -247,7 +247,7 @@ export async function showCode(tokenId: string) {
 
 export async function redeem(tokenId: string, codeIn: unknown) {
   if (typeof codeIn !== "string" || !/^\d{6}$/.test(codeIn)) throw new HttpError(400, "Enter the 6 digit code");
-  const cid = await activeCustomerOf(pool, tokenId);
+  const cid = await activeCustomerOf(getPool(), tokenId);
   // Guess limit: a 6 digit code must not be brute forceable through this endpoint.
   if ((await hit(`redeem:${cid}`, 15 * 60)) > 10) throw new HttpError(429, "Too many attempts. Please wait a few minutes.");
 
